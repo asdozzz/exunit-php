@@ -30,7 +30,6 @@ services:
     ports:
       - port: 8081
         type: 'http'
-        startUri: '/test'
 
   php:
     cache:
