@@ -10,6 +10,11 @@ services:
     build:
       context: ./
       dockerfile: ./docker/php/Dockerfile
+      cache_from:
+        - ${UNITMAN_REG:+type=registry,ref=${UNITMAN_REG}/${UNITMAN_CACHE_NAMESPACE}/php:${UNITMAN_CACHE_TAG}}
+        - ${UNITMAN_REG:+type=registry,ref=${UNITMAN_REG}/${UNITMAN_CACHE_NAMESPACE}/php:main}
+      cache_to:
+        - ${UNITMAN_REG:+type=registry,ref=${UNITMAN_REG}/${UNITMAN_CACHE_NAMESPACE}/php:${UNITMAN_CACHE_TAG},mode=max}
     working_dir: /app
     volumes:
       - ./:/app
