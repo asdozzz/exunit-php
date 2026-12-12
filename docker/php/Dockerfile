@@ -11,6 +11,6 @@ RUN apt-get dist-upgrade && apt-get update && apt-get install -y \
     zlib1g-dev \
     libmcrypt-dev \
     libzip-dev
-RUN docker-php-ext-install zip
+RUN docker-php-ext-install zip pdo_pgsql
 
 COPY --from=docker.io/composer:latest /usr/bin/composer /usr/local/bin/composer
