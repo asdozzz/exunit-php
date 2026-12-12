@@ -5,6 +5,8 @@ services:
     restart: always
     ports:
       - "8081:80"
+    depends_on:
+      - php
 
   php:
     build:
@@ -18,7 +20,26 @@ services:
     working_dir: /app
     volumes:
       - ./:/app
-      - ./unitman_volumes/public_files/test.php:/app/public/test.php
     environment:
       APP_TITLE: ${UNITMAN_APP_TITLE:-defaultTitle}
-    
+    depends_on:
+      database:
+        condition: service_healthy
+
+  database:
+    image: postgres:16-alpine
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMe}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-app} -d $${POSTGRES_DB:-app}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  db_data:

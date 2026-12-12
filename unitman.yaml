@@ -1,43 +1,16 @@
-variables:
-  - id: APP_TITLE
-    label: APP_TITLE
-    type: string
-    defaultValue: "unitman"
-
-  - id: INTEGER_FIELD
-    label: INTEGER_FIELD
-    type: integer
-    defaultValue: 10
-
-  - id: FLOAT_FIELD
-    label: FLOAT_FIELD
-    type: float
-    defaultValue: 10.5
-
-  - id: COLLECTION_FIELD
-    label: COLLECTION_FIELD
-    type: collection
-    defaultValue: 2
-    options:
-      options:
-      - id: 1
-        name: 1111
-      - id: 2
-        name: 2222
-
 services:
   nginx:
     ports:
       - port: 8081
         type: 'http'
-        startUri: '/test'
+        startUri: '/api/todos'
 
   php:
     cache:
-        files:
-          - composer.lock
-        paths:
-          - vendor
+      files:
+        - composer.lock
+      paths:
+        - vendor
 
 build:
   image: asdozzz/dind-unit:latest
@@ -52,38 +25,7 @@ up:
   - docker compose up -d --build
   - docker compose exec php mkdir -m 777 -p var
   - docker compose exec php composer install -n
+  - docker compose exec php php bin/console doctrine:migrations:migrate -n
 
 down:
   - docker compose down
-
-actions:
-  - id: php-console
-    name: "php bin/console"
-    variables:
-      - id: BIN_CONSOLE
-        label: BIN_CONSOLE
-        type: string
-        defaultValue: "debug:router"
-    commands:
-      - docker compose exec php php bin/console ${UNITMAN_ACTION_BIN_CONSOLE}
-  - id: podman-compose-logs
-    name: "podman-compose logs"
-    variables:
-      - id: SERVICE_NAME
-        label: SERVICE_NAME
-        type: collection
-        defaultValue: php
-        options:
-          options:
-            - id: php
-              name: php
-
-            - id: nginx
-              name: nginx
-    commands:
-      - docker compose logs ${UNITMAN_ACTION_SERVICE_NAME}
-    prepare: true
-
-unitman_volumes:
-  - dir: public_files
-    name: Файл для тестов
