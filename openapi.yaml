@@ -1,0 +1,167 @@
+openapi: 3.0.3
+info:
+  title: Todo API
+  description: REST API для управления списком задач (todo-list).
+  version: 1.0.0
+servers:
+  - url: /api
+    description: Текущий хост
+tags:
+  - name: todos
+    description: Операции со списком задач
+paths:
+  /todos:
+    get:
+      tags: [todos]
+      summary: Получить список задач
+      operationId: listTodos
+      responses:
+        '200':
+          description: Массив задач
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Todo'
+    post:
+      tags: [todos]
+      summary: Создать задачу
+      operationId: createTodo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoCreate'
+      responses:
+        '201':
+          description: Созданная задача
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+  /todos/{id}:
+    parameters:
+      - $ref: '#/components/parameters/TodoId'
+    patch:
+      tags: [todos]
+      summary: Обновить задачу
+      operationId: updateTodo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoUpdate'
+      responses:
+        '200':
+          description: Обновлённая задача
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [todos]
+      summary: Заменить задачу
+      operationId: replaceTodo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TodoUpdate'
+      responses:
+        '200':
+          description: Обновлённая задача
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags: [todos]
+      summary: Удалить задачу
+      operationId: deleteTodo
+      responses:
+        '204':
+          description: Задача удалена
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  parameters:
+    TodoId:
+      name: id
+      in: path
+      required: true
+      description: Идентификатор задачи
+      schema:
+        type: integer
+        format: int64
+        example: 1
+  responses:
+    BadRequest:
+      description: Некорректный запрос
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Задача не найдена
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Todo:
+      type: object
+      required: [id, title, completed, createdAt]
+      properties:
+        id:
+          type: integer
+          format: int64
+          example: 1
+        title:
+          type: string
+          example: Купить молоко
+        completed:
+          type: boolean
+          example: false
+        createdAt:
+          type: string
+          format: date-time
+          example: '2026-12-12T09:30:00+00:00'
+    TodoCreate:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          example: Купить молоко
+    TodoUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          example: Купить хлеб
+        completed:
+          type: boolean
+          example: true
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          example: title is required

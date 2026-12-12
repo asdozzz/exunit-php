@@ -3,7 +3,7 @@ services:
     ports:
       - port: 8081
         type: 'http'
-        startUri: '/api/todos'
+        startUri: '/'
 
   php:
     cache:
